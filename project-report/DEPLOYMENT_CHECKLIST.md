@@ -16,6 +16,7 @@
 4. Set `TOKEN_TTL_HOURS`.
 5. Deploy. Copy the service's public `https://....onrender.com` URL from the Render service dashboard.
 6. Open `<Render URL>/health`; proceed only when it reports `"database":"connected"`.
+7. After deploying the current backend changes, send a request to `/api/auth/me` with `Authorization: Bearer deliberately-invalid-test-token`. It should respond `401` with `"Invalid or expired session"` (not `"Authentication required"`), confirming Apache passed the header through to PHP. Then test login using the browser.
 
 ## Vercel
 

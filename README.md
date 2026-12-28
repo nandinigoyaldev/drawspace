@@ -131,6 +131,7 @@ For Vercel, set `DRAW_SPACE_API_URL` in the Vercel Project Environment Variables
 6. Deploy and verify `https://YOUR-SERVICE.onrender.com/health`.
 
 The Docker image runs Apache on port 80 and routes requests to `public/index.php`.
+It also forwards the `Authorization` header to PHP; authenticated API routes depend on this for bearer-token sessions.
 
 ## Vercel deployment
 

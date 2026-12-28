@@ -12,11 +12,14 @@ This report distinguishes executed checks from deployment tests that still requi
 | Landing HTTP response | Yes | HTTP 200 |
 | Favicon HTTP response | Yes | HTTP 200 |
 | CORS OPTIONS | Yes | HTTP 204 |
+| Responsive page overflow | Yes | Landing, registration, login, dashboard, and editor checked at 375px, 768px, and 1280px; no horizontal overflow |
+| Mobile editor settings | Yes | Settings drawer opens and remains interactive at 375px and 768px |
 | Registration database flow | No | Database not configured |
 | Login database flow | No | Database not configured |
 | Drawing CRUD | No | Database not configured |
 | Ownership isolation | No | Database not configured |
 | Token logout | No | Database not configured |
 | Deployed browser testing | No | Deployment not yet performed |
+| Deployed bearer-token authentication | Pending | Render must rebuild with Apache Authorization forwarding, then retest |
 
 No test case is marked passed merely because source code appears to implement it.

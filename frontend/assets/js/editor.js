@@ -3,11 +3,27 @@
 
   const canvas = document.querySelector('#drawing-canvas');
   const ctx = canvas.getContext('2d');
+  const properties = document.querySelector('#properties');
+  const propertiesToggle = document.querySelector('#toggle-properties');
   const WIDTH = 1200, HEIGHT = 800;
   const state = { width: WIDTH, height: HEIGHT, background: '#ffffff', elements: [] };
   let tool = 'pencil', drawing = false, activeElement = null, start = null;
   let history = [], historyIndex = -1, drawingId = new URLSearchParams(location.search).get('id');
   let saveBusy = false;
+
+  function syncPropertiesPanel() {
+    const mobile = window.matchMedia('(max-width: 800px)').matches;
+    const open = properties.classList.contains('open');
+    properties.inert = mobile && !open;
+    propertiesToggle.setAttribute('aria-expanded', String(open));
+    propertiesToggle.setAttribute('aria-label', open ? 'Close drawing settings' : 'Open drawing settings');
+  }
+  propertiesToggle.addEventListener('click', () => {
+    properties.classList.toggle('open');
+    syncPropertiesPanel();
+  });
+  window.addEventListener('resize', syncPropertiesPanel);
+  syncPropertiesPanel();
 
   function cloneState() { return JSON.parse(JSON.stringify(state)); }
   function snapshot() {
