@@ -19,8 +19,8 @@ final class DrawingController
         );
         $stmt->execute(['user_id' => $user['user_id']]);
         $rows = $stmt->fetchAll();
-        foreach ($rows as &$row) {
-            $row['drawing_id'] = (int)$row['drawing_id'];
+        foreach ($rows as $index => $row) {
+            $rows[$index] = $this->normalizeDrawing($row);
         }
         Response::json(200, ['ok' => true, 'drawings' => $rows]);
     }
@@ -36,7 +36,7 @@ final class DrawingController
         if (!$row) {
             Response::json(404, ['ok' => false, 'error' => 'Drawing not found']); return;
         }
-        $row['drawing_id'] = (int)$row['drawing_id'];
+        $row = $this->normalizeDrawing($row);
         Response::json(200, ['ok' => true, 'drawing' => $row]);
     }
 
@@ -60,7 +60,7 @@ final class DrawingController
             'data' => json_encode($data, JSON_UNESCAPED_SLASHES),
         ]);
         $row = $stmt->fetch();
-        $row['drawing_id'] = (int)$row['drawing_id'];
+        $row = $this->normalizeDrawing($row);
         Response::json(201, ['ok' => true, 'drawing' => $row]);
     }
 
@@ -90,7 +90,7 @@ final class DrawingController
         if (!$row) {
             Response::json(404, ['ok' => false, 'error' => 'Drawing not found']); return;
         }
-        $row['drawing_id'] = (int)$row['drawing_id'];
+        $row = $this->normalizeDrawing($row);
         Response::json(200, ['ok' => true, 'drawing' => $row]);
     }
 
@@ -104,5 +104,20 @@ final class DrawingController
             Response::json(404, ['ok' => false, 'error' => 'Drawing not found']); return;
         }
         Response::json(200, ['ok' => true, 'message' => 'Drawing deleted']);
+    }
+
+    private function normalizeDrawing(array $row): array
+    {
+        $data = $row['drawing_data'] ?? null;
+        if (is_string($data)) {
+            $data = json_decode($data, true, 512, JSON_THROW_ON_ERROR);
+        }
+        if (!is_array($data)) {
+            throw new \UnexpectedValueException('Stored drawing data must be a JSON object');
+        }
+
+        $row['drawing_id'] = (int)$row['drawing_id'];
+        $row['drawing_data'] = $data;
+        return $row;
     }
 }

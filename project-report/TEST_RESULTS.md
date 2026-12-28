@@ -14,6 +14,7 @@ This report distinguishes executed checks from deployment tests that still requi
 | CORS OPTIONS | Yes | HTTP 204 |
 | Responsive page overflow | Yes | Landing, registration, login, dashboard, and editor checked at 375px, 768px, and 1280px; no horizontal overflow |
 | Mobile editor settings | Yes | Settings drawer opens and remains interactive at 375px and 768px |
+| JSONB response normalization | Yes | PHP unit probe confirmed string JSONB becomes an object with integer drawing ID |
 | Registration database flow | No | Database not configured |
 | Login database flow | No | Database not configured |
 | Drawing CRUD | No | Database not configured |
