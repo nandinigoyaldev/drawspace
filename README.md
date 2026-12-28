@@ -1,203 +1,297 @@
-# Draw Space
+# <img src="frontend/assets/icons/logo.svg" width="36" align="center"> Draw Space
 
-Draw Space is a full-stack, browser-based creative workspace for creating, saving, reopening, updating, and exporting digital drawings. It uses a responsive vanilla JavaScript frontend, a PHP REST API, and PostgreSQL JSONB drawing storage.
+**A focused browser-based sketchbook for ideas, notes, and finished artwork.**
 
-## Features
+Create drawings in a polished vanilla JavaScript editor, organize them in a personal dashboard, and save them securely to PostgreSQL.
 
-- Original voxel/block-building visual theme across landing, authentication, dashboard, and editor
-- User registration and login with password hashing
-- Opaque bearer tokens stored as SHA-256 hashes
-- Token expiration and logout revocation
-- Personal drawing dashboard with search and sorting
-- Account settings for updating name/email and changing the password
-- Pencil, eraser, line, rectangle, circle, text, and background fill tools
-- Brush size and opacity controls
-- Real undo/redo history
-- Canvas clearing with confirmation
-- PNG export
-- PostgreSQL-backed drawing data and ownership checks
-- Responsive desktop, tablet, and mobile layouts
-- Custom brand logo and SVG favicon
+<p>
+  <img alt="PHP" src="https://img.shields.io/badge/PHP-8.2+-777BB4?logo=php&logoColor=white">
+  <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white">
+  <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=000">
+  <img alt="Vercel" src="https://img.shields.io/badge/Vercel-000000?logo=vercel&logoColor=white">
+  <img alt="Render" src="https://img.shields.io/badge/Render-46E3B7?logo=render&logoColor=000">
+  <img alt="License" src="https://img.shields.io/badge/License-MIT-green">
+</p>
 
-## Technology
+---
 
-- Frontend: HTML5, CSS3, vanilla JavaScript ES6+, HTML5 Canvas
-- Backend: PHP 8.2+, Composer, PDO
-- Database: PostgreSQL / Neon
-- Frontend hosting: Vercel
-- Backend hosting: Render
+<img src="project-report/screenshots/landing.png" alt="Draw Space landing page" width="100%">
 
-## Folder structure
+## Why Draw Space?
 
-```text
-draw-space/
-  frontend/
-    index.html
-    login.html
-    register.html
-    dashboard.html
-    settings.html
-    editor.html
-    vercel.json
-    scripts/
-    assets/
-      css/
-      js/
-      icons/
-  backend/
-    public/index.php
-    src/
-      Config/
-      Controllers/
-      Middleware/
-      Helpers/
-    database/schema.sql
-    composer.json
-    Dockerfile
-    .env.example
-  project-report/
-    PROJECT_REPORT.md
-    Draw_Space_Rewritten_Black_and_White.pdf
-    COMPLETE_SOURCE_CODE.txt
-  .github/workflows/ci.yml
-  README.md
-  CONTRIBUTING.md
-  SECURITY.md
-```
+Draw Space combines a lightweight drawing experience with a real account and cloud-persistence layer. It is fast to run locally, simple enough for a student or small project, and structured like a production full-stack application.
 
-`project-report/` is the academic submission and evidence package. It is not required to run or deploy the application; keep it as one folder when submitting the repository.
+- **Create naturally** — Brush, eraser, line, rectangle, circle, text, and fill tools
+- **Edit confidently** — Undo, redo, opacity, brush size, and canvas clearing
+- **Save your work** — Store drawing data in PostgreSQL and reopen it anytime
+- **Stay organized** — Search, sort, open, update, and delete personal drawings
+- **Keep control** — Token-based sessions, scoped ownership checks, and password hashing
+- **Work anywhere** — Responsive layouts for desktop, tablet, and mobile
 
-## Local setup
+---
 
-Requirements:
+## In Action
 
-- PHP 8.2 or later with `pdo_pgsql`
+<table>
+  <tr>
+    <td width="50%">
+      <img src="project-report/screenshots/editor.png" alt="Drawing editor">
+    </td>
+    <td width="50%">
+      <img src="project-report/screenshots/login.png" alt="Login screen">
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="project-report/screenshots/registration.png" alt="Registration screen">
+    </td>
+    <td width="50%"></td>
+  </tr>
+</table>
+
+---
+
+## Feature Highlights
+
+| Workspace | Drawing Tools | Account & Storage |
+|---|---|---|
+| Personal dashboard | Pencil and brush | Registration and login |
+| Search and sorting | Eraser | Secure bearer sessions |
+| Responsive editor | Lines and shapes | SHA-256 token storage |
+| PNG export | Text and fill | PostgreSQL JSONB data |
+| Untitled drawing support | Real undo/redo | Drawing ownership checks |
+| Account settings | Canvas clearing | Logout and session revocation |
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | HTML5, CSS3, vanilla JavaScript ES6+, HTML5 Canvas |
+| Backend | PHP 8.2+, Composer, PDO |
+| Database | PostgreSQL / Neon |
+| Static hosting | Vercel |
+| API hosting | Render |
+| Source validation | GitHub Actions |
+
+---
+
+## Quick Start
+
+### Prerequisites
+
+- PHP 8.2 or newer with `pdo_pgsql`
 - Composer
 - PostgreSQL or a Neon database
-- A browser
+- Python 3 or another static file server
 
-1. Create the database schema:
+### 1. Initialize the database
 
 ```bash
-# Replace the URL and run in your Neon or local PostgreSQL environment
 psql "$DATABASE_URL" -f backend/database/schema.sql
 ```
 
-2. Install backend dependencies:
+### 2. Configure and run the API
 
 ```bash
 cd backend
 composer install
 cp .env.example .env
-```
-
-The local PHP server can load exported environment variables:
-
-```bash
 export DATABASE_URL='postgresql://USER:PASSWORD@HOST/DATABASE?sslmode=require'
 export ALLOWED_ORIGINS='http://localhost:5500,http://127.0.0.1:5500'
 export TOKEN_TTL_HOURS='168'
 php -S 127.0.0.1:8080 -t public public/index.php
 ```
 
-3. Serve the frontend from a separate terminal:
+### 3. Start the frontend
+
+Open a second terminal:
 
 ```bash
 cd frontend
 python3 -m http.server 5500
 ```
 
-Open `http://localhost:5500`. The frontend automatically uses `http://localhost:8080` for the API on localhost.
+Visit **http://localhost:5500**.
 
-## Environment variables
+The browser automatically uses `http://localhost:8080` as the API origin on localhost.
+
+---
+
+## Environment Variables
+
+### Backend
 
 | Variable | Required | Purpose |
-|---|---:|---|
-| `DATABASE_URL` | Yes | Neon/PostgreSQL connection string |
-| `APP_ENV` | No | Runtime environment label |
-| `APP_URL` | No | Public backend URL |
+|---|:---:|---|
+| `DATABASE_URL` | Yes | PostgreSQL / Neon connection string |
 | `ALLOWED_ORIGINS` | Yes | Comma-separated exact frontend origins |
-| `TOKEN_TTL_HOURS` | No | Authentication token lifetime; default 168 |
+| `APP_URL` | No | Public backend URL |
+| `APP_ENV` | No | Runtime environment label |
+| `TOKEN_TTL_HOURS` | No | Token lifetime; defaults to 168 hours |
 
-The Vercel build reads `DRAW_SPACE_API_URL` and emits it into a generated browser config. This variable is a public API origin, not a secret. Never put database credentials or authentication secrets in frontend variables.
+### Frontend
 
-For Vercel, set `DRAW_SPACE_API_URL` in the Vercel Project Environment Variables to the Render HTTPS origin, such as `https://draw-space-api.onrender.com`. Do not append `/api` or a path. Redeploy after setting or changing it. If the frontend and API origins differ, add the exact Vercel origin to Render's `ALLOWED_ORIGINS` environment variable.
+| Variable | Required | Purpose |
+|---|:---:|---|
+| `DRAW_SPACE_API_URL` | Production | Public API origin, such as `https://api.example.com` |
 
-## Neon setup
+Use the origin only—do not add `/api`, a path, query string, or fragment. Never place database credentials or authentication secrets in frontend variables.
+
+---
+
+## Project Structure
+
+```text
+draw-space/
+├── frontend/
+│   ├── assets/
+│   │   ├── css/
+│   │   ├── js/
+│   │   └── icons/
+│   ├── scripts/build.js
+│   ├── *.html
+│   └── vercel.json
+├── backend/
+│   ├── public/index.php
+│   ├── src/
+│   │   ├── Config/
+│   │   ├── Controllers/
+│   │   ├── Middleware/
+│   │   └── Helpers/
+│   ├── database/schema.sql
+│   ├── composer.json
+│   └── Dockerfile
+├── project-report/
+├── CONTRIBUTING.md
+├── SECURITY.md
+└── README.md
+```
+
+`project-report/` contains academic documentation and submission evidence. It is not required to run the application.
+
+---
+
+## API Overview
+
+| Method | Endpoint | Access |
+|---|---|---|
+| `POST` | `/api/auth/register` | Public |
+| `POST` | `/api/auth/login` | Public |
+| `POST` | `/api/auth/logout` | Bearer token |
+| `GET` | `/api/auth/me` | Bearer token |
+| `PUT` | `/api/auth/profile` | Bearer token |
+| `PUT` | `/api/auth/password` | Bearer token |
+| `GET` | `/api/drawings` | Bearer token |
+| `POST` | `/api/drawings` | Bearer token |
+| `GET` | `/api/drawings/{id}` | Bearer token |
+| `PUT` | `/api/drawings/{id}` | Bearer token |
+| `DELETE` | `/api/drawings/{id}` | Bearer token |
+| `GET` | `/health` | Public |
+
+Send authenticated requests with:
+
+```http
+Authorization: Bearer <raw-token>
+```
+
+---
+
+## Deployment
+
+### Neon
 
 1. Create a Neon project and database.
 2. Copy the pooled or direct PostgreSQL connection string.
-3. Ensure it includes `sslmode=require`.
-4. Run `backend/database/schema.sql` once.
-5. Add `DATABASE_URL` to Render environment variables.
+3. Confirm it includes `sslmode=require`.
+4. Run `backend/database/schema.sql`.
+5. Add `DATABASE_URL` to Render.
 
-## Render deployment
+### Render
 
-1. Create a new Web Service from this repository.
+1. Create a Web Service from the repository.
 2. Set the root directory to `backend`.
-3. Render detects `Dockerfile`.
-4. Add `DATABASE_URL`, `ALLOWED_ORIGINS`, `APP_URL`, `APP_ENV`, and `TOKEN_TTL_HOURS`.
-5. Set `ALLOWED_ORIGINS` to the exact Vercel frontend origin, for example `https://draw-space.vercel.app`.
-6. Deploy and verify `https://YOUR-SERVICE.onrender.com/health`.
+3. Render detects the Dockerfile.
+4. Configure `DATABASE_URL`, `ALLOWED_ORIGINS`, `APP_URL`, `APP_ENV`, and `TOKEN_TTL_HOURS`.
+5. Set `ALLOWED_ORIGINS` to the exact Vercel origin, for example `https://draw-space.vercel.app`.
+6. Verify `https://YOUR-SERVICE.onrender.com/health`.
 
 The Docker image runs Apache on port 80 and routes requests to `public/index.php`.
-It also forwards the `Authorization` header to PHP; authenticated API routes depend on this for bearer-token sessions.
 
-## Vercel deployment
+### Vercel
 
-1. Import the repository in Vercel.
-2. Set the Root Directory to `frontend`.
-3. Use the `Other` framework preset and set the output directory to `dist`.
-4. The configured build command (`npm run build`) injects `DRAW_SPACE_API_URL` into the static output.
-5. Set `DRAW_SPACE_API_URL` to the Render HTTPS origin and redeploy after changing it.
+1. Import the repository.
+2. Set the root directory to `frontend`.
+3. Use the `Other` framework preset.
+4. Set the output directory to `dist`.
+5. Set `DRAW_SPACE_API_URL` to the Render HTTPS origin.
+6. Redeploy after changing the API URL.
 
-Do not include `/api` in `DRAW_SPACE_API_URL`; API paths such as `/api/auth/login` are appended to it.
+The build command generates the static frontend and writes the public API origin into the browser runtime configuration.
 
-## API endpoints
+---
 
-| Method | Endpoint | Access | Purpose |
-|---|---|---|---|
-| POST | `/api/auth/register` | Public | Create account and session |
-| POST | `/api/auth/login` | Public | Authenticate |
-| POST | `/api/auth/logout` | Bearer token | Revoke current session |
-| GET | `/api/auth/me` | Bearer token | Return current user |
-| PUT | `/api/auth/profile` | Bearer token | Update account name and email |
-| PUT | `/api/auth/password` | Bearer token | Change password and revoke all active sessions |
-| GET | `/api/drawings` | Bearer token | List owned drawings |
-| POST | `/api/drawings` | Bearer token | Create drawing |
-| GET | `/api/drawings/{id}` | Bearer token | Open owned drawing |
-| PUT | `/api/drawings/{id}` | Bearer token | Update owned drawing |
-| DELETE | `/api/drawings/{id}` | Bearer token | Delete owned drawing |
-| GET | `/health` | Public | Health check |
+## Database Model
 
-Send bearer authentication as `Authorization: Bearer <raw-token>`.
+| Table | Purpose |
+|---|---|
+| `users` | Account identity, unique email, password hash, creation timestamp |
+| `drawings` | Owner, title, JSONB drawing data, creation and update timestamps |
+| `auth_tokens` | User, SHA-256 token hash, expiration, creation timestamp |
 
-## Database tables
+Foreign keys cascade on deletion. Drawing and token queries are parameterized and ownership-scoped.
 
-- `users`: account identity, unique email, password hash, creation timestamp
-- `drawings`: drawing owner, title, JSONB drawing data, creation and update timestamps
-- `auth_tokens`: user, SHA-256 token hash, expiration, creation timestamp
+---
 
-Foreign keys use cascading deletion. Drawing and token queries are parameterized and ownership-scoped.
+## Security
 
-## Security notes
+- Passwords use `password_hash()` and `password_verify()`.
+- Raw authentication tokens exist only in the browser and API responses.
+- PostgreSQL stores only SHA-256 token hashes.
+- CORS accepts exact configured origins.
+- API responses avoid exposing database implementation details.
 
-Passwords use `password_hash()` and `password_verify()`. Raw auth tokens exist only in the browser and response. PostgreSQL stores only their SHA-256 hash. API responses avoid database details. CORS accepts exact configured origins.
+This project is a college/demo application and does not implement email verification or login rate limiting.
 
-This project does not currently implement email verification or login rate limiting. Treat it as a college/demo application, not as an authentication service for sensitive or high-risk use.
-
-## GitHub checks
-
-The GitHub Actions workflow builds the static frontend and checks PHP syntax and Composer metadata on pushes and pull requests. It does not connect to Neon or verify account and drawing flows; those require a configured test database and explicit integration testing.
+---
 
 ## Troubleshooting
 
-- `Database service unavailable`: verify `DATABASE_URL`, SSL, Neon access, and `pdo_pgsql`.
-- CORS failure: add the exact browser origin to `ALLOWED_ORIGINS`, with no trailing slash.
-- Authentication refresh failure: confirm the token is in local storage and the backend token TTL has not expired.
-- 404 API routes: verify Apache fallback routing and that `/api/...` is served by `public/index.php`.
-- Empty canvas after save: ensure the browser loaded the correct API URL and inspect the network response.
+| Problem | Check |
+|---|---|
+| `Database service unavailable` | `DATABASE_URL`, SSL, Neon access, and `pdo_pgsql` |
+| CORS failure | Exact origin in `ALLOWED_ORIGINS`, with no trailing slash |
+| Authentication refresh failure | Token in local storage and backend token TTL |
+| 404 API routes | Apache fallback routing and `/api/...` handling |
+| Empty canvas after save | Browser API URL and network response |
 
-## Verification status
+## Development Checks
 
-Run syntax and HTTP tests after configuring the database. The current environment has PHP and Composer but no PostgreSQL CLI. Database integration tests require a reachable PostgreSQL/Neon database and should be performed against the deployed or local database before reporting success.
+```bash
+cd backend
+php -l public/index.php
+composer validate --no-check-publish
+
+cd ../frontend
+npm run build
+```
+
+GitHub Actions validates frontend build output and PHP syntax on pushes and pull requests.
+
+---
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and contribution guidance.
+
+## Security
+
+See [SECURITY.md](SECURITY.md) for supported versions and responsible disclosure instructions.
+
+---
+
+<p align="center">
+  <strong>Draw Space</strong><br>
+  A small room for big ideas.
+</p>
