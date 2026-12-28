@@ -10,6 +10,8 @@ The separately supplied approved synopsis and proposal documents must be attache
 
 # CHAPTER 1: INTRODUCTION
 
+The visual presentation uses an original voxel/block-building theme inspired by the appearance of construction games, using green, soil, stone, and pixel-like interface details without copying or embedding branded game assets.
+
 ## 1.1 Background
 
 Draw Space is a browser-based personal digital drawing application. It uses HTML5 Canvas for drawing operations, JavaScript for pointer interactions and history, PHP/PDO for server-side REST operations, and PostgreSQL for persistent account and drawing storage.

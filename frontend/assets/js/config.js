@@ -4,5 +4,5 @@
   const localApi = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
     ? 'http://localhost:8080'
     : '';
-  window.DRAW_SPACE_API = configured || window.DRAW_SPACE_API_URL || localApi;
+  window.DRAW_SPACE_API = window.DRAW_SPACE_API_URL || configured || localApi;
 })();

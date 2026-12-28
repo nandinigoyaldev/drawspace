@@ -36,11 +36,19 @@ final class AuthController
             Response::json(409, ['ok' => false, 'error' => 'An account with this email already exists']); return;
         }
 
-        $stmt = $this->pdo->prepare(
-            'INSERT INTO users (name, email, password_hash) VALUES (:name, :email, :hash) RETURNING user_id, name, email, created_at'
-        );
-        $stmt->execute(['name' => $name, 'email' => $email, 'hash' => password_hash($password, PASSWORD_DEFAULT)]);
-        $user = $stmt->fetch();
+        try {
+            $stmt = $this->pdo->prepare(
+                'INSERT INTO users (name, email, password_hash) VALUES (:name, :email, :hash) RETURNING user_id, name, email, created_at'
+            );
+            $stmt->execute(['name' => $name, 'email' => $email, 'hash' => password_hash($password, PASSWORD_DEFAULT)]);
+            $user = $stmt->fetch();
+        } catch (\PDOException $e) {
+            if ($e->getCode() === '23505') {
+                Response::json(409, ['ok' => false, 'error' => 'An account with this email already exists']);
+                return;
+            }
+            throw $e;
+        }
         $this->issueToken($user);
     }
 

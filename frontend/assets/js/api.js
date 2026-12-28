@@ -14,7 +14,16 @@
       }
       let payload = {};
       try { payload = await response.json(); } catch (_) {}
-      if (!response.ok) throw new Error(payload.error || 'Request failed');
+      if (!response.ok) {
+        if (response.status === 401) {
+          localStorage.removeItem('drawSpaceToken');
+          const privateRequest = path.startsWith('/api/drawings') || path === '/api/auth/me';
+          if (privateRequest && !location.pathname.endsWith('login.html')) {
+            location.href = 'login.html';
+          }
+        }
+        throw new Error(payload.error || 'Request failed');
+      }
       return payload;
     },
     async me() { return this.request('/api/auth/me'); },

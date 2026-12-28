@@ -20,7 +20,7 @@
 ## Vercel
 
 1. Set root directory to `frontend/`.
-2. Set the API URL in the `draw-space-api` meta tag or frontend runtime variable.
+2. Set the API URL in the `draw-space-api` meta tag on all five HTML pages, or before `config.js` loads using `window.DRAW_SPACE_API_URL`.
 3. Deploy and verify every page.
 4. Verify the SVG favicon.
 5. Test desktop and mobile layouts.

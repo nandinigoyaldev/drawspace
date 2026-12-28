@@ -4,6 +4,8 @@ Draw Space is a full-stack, browser-based creative workspace for creating, savin
 
 ## Features
 
+- Original voxel/block-building visual theme across landing, authentication, dashboard, and editor
+
 - User registration and login with password hashing
 - Opaque bearer tokens stored as SHA-256 hashes
 - Token expiration and logout revocation
@@ -108,6 +110,14 @@ Open `http://localhost:5500`. The frontend automatically uses `http://localhost:
 | `TOKEN_TTL_HOURS` | No | Authentication token lifetime; default 168 |
 
 Frontend API configuration is supplied with `DRAW_SPACE_API_URL` or the `draw-space-api` meta tag. Never place database credentials or secrets in frontend files.
+
+For Vercel, set the `draw-space-api` meta content in every HTML page to the complete Render HTTPS origin, for example:
+
+```html
+<meta name="draw-space-api" content="https://draw-space-api.onrender.com">
+```
+
+Do not append `/api` or a trailing slash. If the frontend and API origins differ, add the exact Vercel origin to Render's `ALLOWED_ORIGINS` environment variable.
 
 ## Neon setup
 

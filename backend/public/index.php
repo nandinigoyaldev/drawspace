@@ -9,10 +9,14 @@ foreach ([dirname(__DIR__) . '/vendor/autoload.php', __DIR__ . '/vendor/autoload
 }
 
 use DrawSpace\Config\Database;
+use DrawSpace\Config\Environment;
 use DrawSpace\Controllers\AuthController;
 use DrawSpace\Controllers\DrawingController;
 use DrawSpace\Helpers\Response;
 use DrawSpace\Middleware\Auth;
+
+Environment::load(dirname(__DIR__) . '/../backend');
+Environment::load(dirname(__DIR__));
 
 $allowedOrigins = array_filter(array_map('trim', explode(',', getenv('ALLOWED_ORIGINS') ?: '')));
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
@@ -46,7 +50,25 @@ $path = preg_replace('#/+$#', '', $path);
 if ($path === '') { $path = '/'; }
 
 if ($method === 'GET' && $path === '/health') {
-    Response::json(200, ['ok' => true, 'service' => 'draw-space-api']); exit;
+    try {
+        $pdo = Database::connection();
+        $pdo->query('SELECT 1');
+        Response::json(200, ['ok' => true, 'service' => 'draw-space-api', 'database' => 'connected']);
+    } catch (Throwable $e) {
+        error_log($e->getMessage());
+        Response::json(503, ['ok' => false, 'service' => 'draw-space-api', 'database' => 'unavailable']);
+    }
+    exit;
+}
+
+$raw = file_get_contents('php://input');
+$input = json_decode($raw ?: '{}', true);
+if ($raw !== '' && json_last_error() !== JSON_ERROR_NONE) {
+    Response::json(400, ['ok' => false, 'error' => 'Request body must be valid JSON']);
+    exit;
+}
+if (!is_array($input)) {
+    $input = [];
 }
 
 try {
@@ -55,10 +77,6 @@ try {
     error_log($e->getMessage());
     Response::json(503, ['ok' => false, 'error' => 'Database service unavailable']); exit;
 }
-
-$raw = file_get_contents('php://input');
-$input = json_decode($raw ?: '[]', true);
-if (!is_array($input)) { $input = []; }
 $auth = new AuthController($pdo);
 $drawings = new DrawingController($pdo);
 
