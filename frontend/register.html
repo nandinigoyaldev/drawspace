@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="draw-space-api" content=""><title>Create account — Draw Space</title>
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <main class="auth-page">
+    <section class="auth-art">
+      <a class="brand" href="index.html"><img src="assets/icons/logo.svg" alt=""> <span>Draw Space</span></a>
+      <div class="auth-art-copy"><div class="eyebrow" style="color:#ff8e7d">Start creating</div><h1>Your ideas deserve a place to live.</h1></div>
+      <div>Drawing tools · Cloud saving · Private gallery</div>
+    </section>
+    <section class="auth-form-wrap"><form class="auth-card" id="register-form">
+      <div class="eyebrow">New account</div><h1>Sign up</h1>
+      <div class="field"><label for="name">Full name</label><input id="name" name="name" autocomplete="name" required></div>
+      <div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+      <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" minlength="8" autocomplete="new-password" required></div>
+      <div class="field"><label for="confirmPassword">Confirm password</label><input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" required></div>
+      <button class="button accent" type="submit">Create account</button>
+      <p class="auth-alt">Already have an account? <a href="login.html">Log in</a></p>
+    </form></section>
+  </main>
+  <script src="assets/js/config.js"></script><script src="assets/js/api.js"></script><script src="assets/js/app.js"></script>
+  <script>
+    document.querySelector('#register-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const button = event.currentTarget.querySelector('button');
+      DrawSpace.setBusy(button, true, 'Creating account...');
+      try {
+        const payload = await api.request('/api/auth/register', { method:'POST', body: JSON.stringify(Object.fromEntries(new FormData(event.currentTarget))) });
+        localStorage.setItem('drawSpaceToken', payload.token);
+        location.href = 'dashboard.html';
+      } catch (error) { DrawSpace.toast(error.message, 'error'); DrawSpace.setBusy(button, false); }
+    });
+  </script>
+</body>
+</html>

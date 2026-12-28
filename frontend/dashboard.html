@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="draw-space-api" content=""><title>Dashboard — Draw Space</title>
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="dashboard">
+  <header class="dashboard-header">
+    <div class="container" style="display:flex;align-items:center;justify-content:space-between">
+      <a class="brand" href="dashboard.html"><img src="assets/icons/logo.svg" alt=""> <span>Draw Space</span></a>
+      <div class="profile"><div class="avatar" id="avatar">D</div><button class="button secondary" data-logout>Log out</button></div>
+    </div>
+  </header>
+  <main class="dashboard-main container">
+    <section class="welcome-row">
+      <div><div class="eyebrow">Creative dashboard</div><h1 id="welcome">Welcome back</h1></div>
+      <a class="button accent" href="editor.html">＋ Create new drawing</a>
+    </section>
+    <section>
+      <div class="gallery-controls">
+        <div class="search"><label class="sr-only" for="search">Search drawings</label><input id="search" type="search" placeholder="Search drawings..." aria-label="Search drawings"></div>
+        <select id="sort" aria-label="Sort drawings"><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="title">Title A–Z</option></select>
+      </div>
+      <div class="gallery" id="gallery"><div class="empty-state"><p>Loading your drawings...</p></div></div>
+    </section>
+  </main>
+  <script src="assets/js/config.js"></script><script src="assets/js/api.js"></script><script src="assets/js/app.js"></script>
+  <script>
+    (async () => {
+      if (!api.token()) { location.href = 'login.html'; return; }
+      let drawings = [];
+      try {
+        const me = await api.me();
+        const name = me.user.name;
+        document.querySelector('#welcome').textContent = 'Welcome back, ' + name;
+        document.querySelector('#avatar').textContent = name.charAt(0).toUpperSpace?.() || name.charAt(0).toUpperCase();
+        const result = await api.request('/api/drawings');
+        drawings = result.drawings;
+        render();
+      } catch (error) {
+        if (error.message.includes('Authentication') || error.message.includes('session')) {
+          localStorage.removeItem('drawSpaceToken'); location.href = 'login.html'; return;
+        }
+        document.querySelector('#gallery').innerHTML = '<div class="empty-state"><h2>Couldn’t load drawings</h2><p>' + escapeHtml(error.message) + '</p></div>';
+      }
+    })();
+
+    function escapeHtml(value) {
+      const el = document.createElement('span'); el.textContent = value; return el.innerHTML;
+    }
+
+    function render() {
+      const search = document.querySelector('#search').value.trim().toLowerCase();
+      const sort = document.querySelector('#sort').value;
+      let items = drawings.filter(d => d.title.toLowerCase().includes(search));
+      if (sort === 'oldest') items.sort((a,b) => new Date(a.updated_at) - new Date(b.updated_at));
+      else if (sort === 'title') items.sort((a,b) => a.title.localeCompare(b.title));
+      else items.sort((a,b) => new Date(b.updated_at) - new Date(a.updated_at));
+
+      const gallery = document.querySelector('#gallery');
+      if (!items.length) {
+        gallery.innerHTML = search
+          ? '<div class="empty-state"><h2>No matching drawings</h2><p>Try a different title.</p></div>'
+          : '<div class="empty-state"><h2>Your first drawing starts here</h2><p>Create a blank canvas and make your mark.</p><a class="button accent" href="editor.html">Create new drawing</a></div>';
+        return;
+      }
+      gallery.innerHTML = items.map(d => `
+        <article class="drawing-card">
+          <a class="drawing-preview" href="editor.html?id=${d.drawing_id}" aria-label="Open ${escapeHtml(d.title)}">
+            <canvas width="400" height="300" data-preview='${escapeHtml(JSON.stringify(d.drawing_data))}'></canvas>
+          </a>
+          <div class="drawing-info">
+            <div><h3>${escapeHtml(d.title)}</h3><p>Updated ${new Date(d.updated_at).toLocaleDateString()}</p></div>
+            <div class="card-actions">
+              <a class="icon-button" href="editor.html?id=${d.drawing_id}" aria-label="Edit drawing" title="Edit">✎</a>
+              <button class="icon-button danger" data-delete="${d.drawing_id}" aria-label="Delete drawing" title="Delete">×</button>
+            </div>
+          </div>
+        </article>`).join('');
+      gallery.querySelectorAll('canvas').forEach(drawPreview);
+      gallery.querySelectorAll('[data-delete]').forEach(button => button.addEventListener('click', deleteDrawing));
+    }
+
+    function drawPreview(canvas) {
+      const data = JSON.parse(canvas.dataset.preview || '{}');
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = data.background || '#ffffff'; ctx.fillRect(0,0,400,300);
+      const sx = 400 / (data.width || 1200), sy = 300 / (data.height || 800);
+      ctx.save(); ctx.scale(sx, sy);
+      (data.elements || []).forEach(element => {
+        ctx.globalAlpha = element.opacity ?? 1;
+        ctx.strokeStyle = element.color || '#191b22'; ctx.fillStyle = element.color || '#191b22';
+        ctx.lineWidth = element.size || 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        if (element.type === 'freehand' && element.points?.length) {
+          ctx.save();
+          if (element.eraser) ctx.strokeStyle = data.background || '#ffffff';
+          ctx.beginPath(); ctx.moveTo(element.points[0].x, element.points[0].y);
+          element.points.slice(1).forEach(p => ctx.lineTo(p.x,p.y)); ctx.stroke();
+          ctx.restore();
+        } else if (element.type === 'line') {
+          ctx.beginPath(); ctx.moveTo(element.x1,element.y1); ctx.lineTo(element.x2,element.y2); ctx.stroke();
+        } else if (element.type === 'rect') {
+          ctx.strokeRect(element.x,element.y,element.width,element.height);
+        } else if (element.type === 'circle') {
+          ctx.beginPath(); ctx.ellipse(element.cx,element.cy,Math.abs(element.rx),Math.abs(element.ry),0,0,Math.PI*2); ctx.stroke();
+        } else if (element.type === 'text') { ctx.font = `${element.size || 28}px sans-serif`; ctx.fillText(element.text, element.x, element.y); }
+      });
+      ctx.restore();
+    }
+
+    async function deleteDrawing(event) {
+      if (!confirm('Delete this drawing permanently?')) return;
+      const id = event.currentTarget.dataset.delete;
+      try {
+        await api.request('/api/drawings/' + id, { method: 'DELETE' });
+        drawings = drawings.filter(d => String(d.drawing_id) !== id);
+        render(); DrawSpace.toast('Drawing deleted');
+      } catch (error) { DrawSpace.toast(error.message, 'error'); }
+    }
+    document.querySelector('#search').addEventListener('input', render);
+    document.querySelector('#sort').addEventListener('change', render);
+  </script>
+</body>
+</html>

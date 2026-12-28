@@ -1,0 +1,13 @@
+{
+  "name": "draw-space/backend",
+  "description": "Draw Space REST API",
+  "type": "project",
+  "require": {
+    "php": ">=8.2"
+  },
+  "autoload": {
+    "psr-4": {
+      "DrawSpace\\": "src/"
+    }
+  }
+}
