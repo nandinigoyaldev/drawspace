@@ -103,4 +103,114 @@ final class AuthController
             'user' => ['id' => (int)$user['user_id'], 'name' => $user['name'], 'email' => $user['email']],
         ]);
     }
+
+    public function updateProfile(array $user, array $input): void
+    {
+        $name = trim((string)($input['name'] ?? ''));
+        $email = strtolower(trim((string)($input['email'] ?? '')));
+
+        if (strlen($name) < 2 || strlen($name) > 100) {
+            Response::json(422, ['ok' => false, 'error' => 'Name must be between 2 and 100 characters']);
+            return;
+        }
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 255) {
+            Response::json(422, ['ok' => false, 'error' => 'Enter a valid email address']);
+            return;
+        }
+        if ($email !== strtolower((string)$user['email'])) {
+            $currentPassword = (string)($input['currentPassword'] ?? '');
+            $passwordQuery = $this->pdo->prepare(
+                'SELECT password_hash FROM users WHERE user_id = :user_id'
+            );
+            $passwordQuery->execute(['user_id' => $user['user_id']]);
+            $storedHash = $passwordQuery->fetchColumn();
+            if ($currentPassword === '' || !$storedHash || !password_verify($currentPassword, $storedHash)) {
+                Response::json(422, ['ok' => false, 'error' => 'Enter your current password to change your email']);
+                return;
+            }
+        }
+
+        try {
+            $stmt = $this->pdo->prepare(
+                'UPDATE users SET name = :name, email = :email
+                 WHERE user_id = :user_id
+                 RETURNING user_id, name, email'
+            );
+            $stmt->execute([
+                'name' => $name,
+                'email' => $email,
+                'user_id' => $user['user_id'],
+            ]);
+        } catch (\PDOException $e) {
+            if ($e->getCode() === '23505') {
+                Response::json(409, ['ok' => false, 'error' => 'An account with this email already exists']);
+                return;
+            }
+            throw $e;
+        }
+
+        $updated = $stmt->fetch();
+        if (!$updated) {
+            Response::json(404, ['ok' => false, 'error' => 'Account not found']);
+            return;
+        }
+        Response::json(200, [
+            'ok' => true,
+            'user' => ['id' => (int)$updated['user_id'], 'name' => $updated['name'], 'email' => $updated['email']],
+        ]);
+    }
+
+    public function changePassword(array $user, array $input): void
+    {
+        $current = (string)($input['currentPassword'] ?? '');
+        $new = (string)($input['newPassword'] ?? '');
+        $confirm = (string)($input['confirmPassword'] ?? '');
+
+        if ($current === '') {
+            Response::json(422, ['ok' => false, 'error' => 'Enter your current password']);
+            return;
+        }
+        if (strlen($new) < 8) {
+            Response::json(422, ['ok' => false, 'error' => 'New password must be at least 8 characters']);
+            return;
+        }
+        if (!hash_equals($new, $confirm)) {
+            Response::json(422, ['ok' => false, 'error' => 'New passwords do not match']);
+            return;
+        }
+
+        $stmt = $this->pdo->prepare('SELECT password_hash FROM users WHERE user_id = :user_id');
+        $stmt->execute(['user_id' => $user['user_id']]);
+        $storedHash = $stmt->fetchColumn();
+        if (!$storedHash || !password_verify($current, $storedHash)) {
+            Response::json(422, ['ok' => false, 'error' => 'Current password is incorrect']);
+            return;
+        }
+        if (password_verify($new, $storedHash)) {
+            Response::json(422, ['ok' => false, 'error' => 'Choose a password different from your current one']);
+            return;
+        }
+
+        $this->pdo->beginTransaction();
+        try {
+            $update = $this->pdo->prepare(
+                'UPDATE users SET password_hash = :password_hash WHERE user_id = :user_id'
+            );
+            $update->execute([
+                'password_hash' => password_hash($new, PASSWORD_DEFAULT),
+                'user_id' => $user['user_id'],
+            ]);
+            $revoke = $this->pdo->prepare('DELETE FROM auth_tokens WHERE user_id = :user_id');
+            $revoke->execute(['user_id' => $user['user_id']]);
+            $this->pdo->commit();
+        } catch (\Throwable $e) {
+            $this->pdo->rollBack();
+            throw $e;
+        }
+
+        Response::json(200, [
+            'ok' => true,
+            'message' => 'Password changed. Please sign in again on your devices.',
+        ]);
+    }
 }

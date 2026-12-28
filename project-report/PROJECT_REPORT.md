@@ -23,6 +23,7 @@ Temporary canvas content is lost when a browser page closes unless it is seriali
 ## 1.3 Objectives
 
 - Provide account registration and login.
+- Allow signed-in users to update profile details and change their password.
 - Provide freehand pencil, eraser, line, rectangle, circle, text, and fill operations.
 - Support colour, brush size, opacity, background, undo, redo, clear, and PNG export.
 - Persist real drawing state in PostgreSQL rather than browser-only snapshots.
@@ -126,7 +127,7 @@ Draw Space provides public landing, registration and login pages, then an authen
 
 Guest: landing, registration and login.
 
-Authenticated user: dashboard, editor, save, open, update, delete and export.
+Authenticated user: dashboard, account settings, editor, save, open, update, delete and export.
 
 ## 3.6 Use Cases
 

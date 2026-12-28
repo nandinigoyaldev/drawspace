@@ -17,7 +17,8 @@
       if (!response.ok) {
         if (response.status === 401) {
           localStorage.removeItem('drawSpaceToken');
-          const privateRequest = path.startsWith('/api/drawings') || path === '/api/auth/me';
+          const privateRequest = path.startsWith('/api/drawings') ||
+            ['/api/auth/me', '/api/auth/profile', '/api/auth/password', '/api/auth/logout'].includes(path);
           if (privateRequest && !location.pathname.endsWith('login.html')) {
             location.href = 'login.html';
           }

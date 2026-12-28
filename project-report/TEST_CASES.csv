@@ -12,3 +12,5 @@ TC-10,Update owned drawing,Changes saved,Not executed,NOT TESTED
 TC-11,Delete owned drawing,Drawing removed,Not executed,NOT TESTED
 TC-12,Access another user's drawing,Request denied,Not executed,NOT TESTED
 TC-13,Logout and revisit private page,Previous token rejected,Not executed,NOT TESTED
+TC-14,Update profile with valid details,Name and email saved with success feedback,Not executed,NOT TESTED
+TC-15,Change password with valid current password,Password updated and all sessions revoked,Not executed,NOT TESTED

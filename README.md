@@ -10,6 +10,7 @@ Draw Space is a full-stack, browser-based creative workspace for creating, savin
 - Opaque bearer tokens stored as SHA-256 hashes
 - Token expiration and logout revocation
 - Personal drawing dashboard with search and sorting
+- Account settings for updating name/email and changing the password
 - Pencil, eraser, line, rectangle, circle, text, and background fill tools
 - Brush size and opacity controls
 - Real undo/redo history
@@ -137,9 +138,9 @@ It also forwards the `Authorization` header to PHP; authenticated API routes dep
 
 1. Import the repository in Vercel.
 2. Set the Root Directory to `frontend`.
-3. The project has no build step; deploy the static files.
-4. Set the API URL in `DRAW_SPACE_API_URL` before API script loading or update each page's `draw-space-api` meta tag to the Render backend origin.
-5. Redeploy after changing the API URL.
+3. Use the `Other` framework preset and set the output directory to `dist`.
+4. The configured build command (`npm run build`) injects `DRAW_SPACE_API_URL` into the static output.
+5. Set `DRAW_SPACE_API_URL` to the Render HTTPS origin and redeploy after changing it.
 
 Do not include `/api` in `DRAW_SPACE_API_URL`; API paths such as `/api/auth/login` are appended to it.
 
@@ -151,6 +152,8 @@ Do not include `/api` in `DRAW_SPACE_API_URL`; API paths such as `/api/auth/logi
 | POST | `/api/auth/login` | Public | Authenticate |
 | POST | `/api/auth/logout` | Bearer token | Revoke current session |
 | GET | `/api/auth/me` | Bearer token | Return current user |
+| PUT | `/api/auth/profile` | Bearer token | Update account name and email |
+| PUT | `/api/auth/password` | Bearer token | Change password and revoke all active sessions |
 | GET | `/api/drawings` | Bearer token | List owned drawings |
 | POST | `/api/drawings` | Bearer token | Create drawing |
 | GET | `/api/drawings/{id}` | Bearer token | Open owned drawing |

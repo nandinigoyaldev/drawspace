@@ -182,6 +182,11 @@ body {
 .icon-button { border-radius: 0; box-shadow: 3px 3px 0 #263328; }
 .empty-state { border: 3px dashed #263328; border-radius: 0; background: rgba(247,248,239,.8); }
 footer { border-top: 3px solid #263328; background: #263328; color: #dce8cf; }
+.settings-card, .settings-summary { border-radius:0; }
+.settings-card .field input, .settings-card .field textarea { border-color:#263328; }
+.settings-card .field label { color:#263328; }
+.profile-link { text-decoration:none; }
+.header-inner { display:flex; align-items:center; justify-content:space-between; }
 @media (max-width: 900px) {
   .hero { grid-template-columns: 1fr; padding-top: 50px; }
   .preview { max-width: 650px; width: 100%; }

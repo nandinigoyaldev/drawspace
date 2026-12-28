@@ -87,6 +87,8 @@ try {
     $user = Auth::user($pdo);
     if ($method === 'POST' && $path === '/api/auth/logout') { $auth->logout($user); exit; }
     if ($method === 'GET' && $path === '/api/auth/me') { $auth->me($user); exit; }
+    if ($method === 'PUT' && $path === '/api/auth/profile') { $auth->updateProfile($user, $input); exit; }
+    if ($method === 'PUT' && $path === '/api/auth/password') { $auth->changePassword($user, $input); exit; }
     if ($method === 'GET' && $path === '/api/drawings') { $drawings->index($user); exit; }
     if ($method === 'POST' && $path === '/api/drawings') { $drawings->create($user, $input); exit; }
 

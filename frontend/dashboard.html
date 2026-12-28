@@ -7,9 +7,9 @@
 </head>
 <body class="dashboard">
   <header class="dashboard-header">
-    <div class="container" style="display:flex;align-items:center;justify-content:space-between">
+    <div class="container header-inner">
       <a class="brand" href="dashboard.html"><img src="assets/icons/logo.svg" alt=""> <span>Draw Space</span></a>
-      <div class="profile"><div class="avatar" id="avatar">D</div><button class="button secondary" data-logout>Log out</button></div>
+      <div class="profile"><div class="avatar" id="avatar">D</div><a class="button secondary profile-link" href="settings.html">Settings</a><button class="button secondary" data-logout>Log out</button></div>
     </div>
   </header>
   <main class="dashboard-main container">
@@ -27,14 +27,14 @@
   </main>
   <script src="assets/js/runtime-config.js"></script><script src="assets/js/config.js"></script><script src="assets/js/api.js"></script><script src="assets/js/app.js"></script>
   <script>
+    let drawings = [];
     (async () => {
       if (!api.token()) { location.href = 'login.html'; return; }
-      let drawings = [];
       try {
         const me = await api.me();
         const name = me.user.name;
         document.querySelector('#welcome').textContent = 'Welcome back, ' + name;
-        document.querySelector('#avatar').textContent = name.charAt(0).toUpperSpace?.() || name.charAt(0).toUpperCase();
+        document.querySelector('#avatar').textContent = name.charAt(0).toUpperCase();
         const result = await api.request('/api/drawings');
         drawings = result.drawings;
         render();

@@ -20,6 +20,8 @@ Save,Yes,Not database-tested,JSONB API
 Open/update drawing,Yes,Not database-tested,Owner-scoped API
 Delete drawing,Yes,Not database-tested,Confirmation and owner-scoped API
 Dashboard search/sort,Yes,Locally rendered,Client-side search/sort
+Edit profile,Yes,Not database-tested,Authenticated name/email update endpoint; current password required to change email
+Change password,Yes,Not database-tested,Current password required; revokes active sessions
 Responsive layout,Yes,Locally rendered,Browser breakpoints
 Dark/light theme,No,Not applicable,PDF did not require theme
 Real-time collaboration,No,Not applicable,Listed limitation/future scope
