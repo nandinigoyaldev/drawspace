@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    name: Frontend build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build static site
+        run: npm run build
+        env:
+          DRAW_SPACE_API_URL: https://draw-space-api.example.invalid
+      - name: Check deployment output
+        run: test -s dist/index.html && test -s dist/settings.html && test -s dist/assets/js/runtime-config.js
+
+  backend:
+    name: Backend checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_pgsql
+      - name: Validate Composer metadata
+        run: composer validate --no-check-publish --working-dir=backend
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --no-progress --working-dir=backend
+      - name: Check PHP syntax
+        run: find backend/public backend/src -name '*.php' -print0 | xargs -0 -n1 php -l

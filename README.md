@@ -5,7 +5,6 @@ Draw Space is a full-stack, browser-based creative workspace for creating, savin
 ## Features
 
 - Original voxel/block-building visual theme across landing, authentication, dashboard, and editor
-
 - User registration and login with password hashing
 - Opaque bearer tokens stored as SHA-256 hashes
 - Token expiration and logout revocation
@@ -37,8 +36,10 @@ draw-space/
     login.html
     register.html
     dashboard.html
+    settings.html
     editor.html
     vercel.json
+    scripts/
     assets/
       css/
       js/
@@ -54,8 +55,17 @@ draw-space/
     composer.json
     Dockerfile
     .env.example
+  project-report/
+    PROJECT_REPORT.md
+    Draw_Space_Rewritten_Black_and_White.pdf
+    COMPLETE_SOURCE_CODE.txt
+  .github/workflows/ci.yml
   README.md
+  CONTRIBUTING.md
+  SECURITY.md
 ```
+
+`project-report/` is the academic submission and evidence package. It is not required to run or deploy the application; keep it as one folder when submitting the repository.
 
 ## Local setup
 
@@ -79,7 +89,6 @@ psql "$DATABASE_URL" -f backend/database/schema.sql
 cd backend
 composer install
 cp .env.example .env
-composer dump-autoload
 ```
 
 The local PHP server can load exported environment variables:
@@ -88,7 +97,7 @@ The local PHP server can load exported environment variables:
 export DATABASE_URL='postgresql://USER:PASSWORD@HOST/DATABASE?sslmode=require'
 export ALLOWED_ORIGINS='http://localhost:5500,http://127.0.0.1:5500'
 export TOKEN_TTL_HOURS='168'
-php -S 127.0.0.1:8080 -t public
+php -S 127.0.0.1:8080 -t public public/index.php
 ```
 
 3. Serve the frontend from a separate terminal:
@@ -174,6 +183,12 @@ Foreign keys use cascading deletion. Drawing and token queries are parameterized
 ## Security notes
 
 Passwords use `password_hash()` and `password_verify()`. Raw auth tokens exist only in the browser and response. PostgreSQL stores only their SHA-256 hash. API responses avoid database details. CORS accepts exact configured origins.
+
+This project does not currently implement email verification or login rate limiting. Treat it as a college/demo application, not as an authentication service for sensitive or high-risk use.
+
+## GitHub checks
+
+The GitHub Actions workflow builds the static frontend and checks PHP syntax and Composer metadata on pushes and pull requests. It does not connect to Neon or verify account and drawing flows; those require a configured test database and explicit integration testing.
 
 ## Troubleshooting
 

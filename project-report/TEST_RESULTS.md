@@ -17,6 +17,7 @@ This report distinguishes executed checks from deployment tests that still requi
 | Account settings layout | Yes | Settings page checked at 375px, 768px, and 1280px; no horizontal overflow |
 | Dashboard gallery rendering | Yes | Mock API returned one drawing; gallery rendered at all three viewport widths without overflow |
 | Settings form interaction | Yes | Mock profile/password responses; profile updates in the summary, token clears, and password change prompts re-login |
+| GitHub Actions workflow | No | Workflow added; remote GitHub run is pending. Its build, Composer, and PHP checks passed locally |
 | JSONB response normalization | Yes | PHP unit probe confirmed string JSONB becomes an object with integer drawing ID |
 | Registration database flow | No | Database not configured |
 | Login database flow | No | Database not configured |

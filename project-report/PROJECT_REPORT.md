@@ -201,6 +201,8 @@ Executed verification:
 - Frontend landing page: HTTP 200 passed.
 - Favicon: HTTP 200 passed.
 - CORS preflight: HTTP 204 passed.
+- Responsive layouts and account-settings interactions: browser checks passed at mobile, tablet, and desktop widths using mocked API responses.
+- GitHub Actions workflow added for frontend builds, Composer metadata validation, and PHP syntax checks; no remote workflow run is claimed yet.
 - Database CRUD and account tests: not executed until a reachable Neon/local PostgreSQL database is configured.
 
 See `TEST_RESULTS.md` and `TEST_CASES.csv`.
@@ -225,6 +227,7 @@ Limitations:
 - No database or penetration test has yet been executed in production.
 - Browser bearer tokens in local storage are susceptible to a successful XSS attack.
 - No automated rate limiting is implemented.
+- Account email addresses are not verified.
 - HTTPS is mandatory at deployment to protect authorization headers.
 
 # CHAPTER 9: LIMITATIONS
@@ -241,7 +244,7 @@ Potential enhancements include sharing, WebSocket collaboration, layers, JPEG ex
 
 # CHAPTER 11: CONCLUSION
 
-Draw Space is a complete implementation of the proposed personal drawing workflow: public introduction, registration, login, private gallery, canvas editing, persistent JSONB storage, export, and ownership checks. Database behavior must be executed against the final Neon database before all 13 test cases are reported as passed.
+Draw Space implements the proposed personal drawing workflow: public introduction, registration, login, private gallery, canvas editing, persistent JSONB storage, export, account settings, and ownership checks. Run the 15 recorded test cases against the final Neon database and deployment before reporting database-backed cases as passed.
 
 # CHAPTER 12: REFERENCES
 
