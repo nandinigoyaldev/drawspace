@@ -97,7 +97,7 @@ cd frontend
 python3 -m http.server 5500
 ```
 
-Open `http://localhost:5500`. The frontend automatically uses `http://localhost:8080` for the API on localhost. For a deployed frontend, set the API URL in every HTML page's `<meta name="draw-space-api" content="...">`, or set `window.DRAW_SPACE_API_URL` before `api.js` loads.
+Open `http://localhost:5500`. The frontend automatically uses `http://localhost:8080` for the API on localhost.
 
 ## Environment variables
 
@@ -109,15 +109,9 @@ Open `http://localhost:5500`. The frontend automatically uses `http://localhost:
 | `ALLOWED_ORIGINS` | Yes | Comma-separated exact frontend origins |
 | `TOKEN_TTL_HOURS` | No | Authentication token lifetime; default 168 |
 
-Frontend API configuration is supplied with `DRAW_SPACE_API_URL` or the `draw-space-api` meta tag. Never place database credentials or secrets in frontend files.
+The Vercel build reads `DRAW_SPACE_API_URL` and emits it into a generated browser config. This variable is a public API origin, not a secret. Never put database credentials or authentication secrets in frontend variables.
 
-For Vercel, set the `draw-space-api` meta content in every HTML page to the complete Render HTTPS origin, for example:
-
-```html
-<meta name="draw-space-api" content="https://draw-space-api.onrender.com">
-```
-
-Do not append `/api` or a trailing slash. If the frontend and API origins differ, add the exact Vercel origin to Render's `ALLOWED_ORIGINS` environment variable.
+For Vercel, set `DRAW_SPACE_API_URL` in the Vercel Project Environment Variables to the Render HTTPS origin, such as `https://draw-space-api.onrender.com`. Do not append `/api` or a path. Redeploy after setting or changing it. If the frontend and API origins differ, add the exact Vercel origin to Render's `ALLOWED_ORIGINS` environment variable.
 
 ## Neon setup
 
